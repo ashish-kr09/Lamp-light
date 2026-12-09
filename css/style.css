@@ -1,0 +1,940 @@
+/* ==========================================================================
+   Lumière — Interactive CSS Desk Lamp
+   ========================================================================== */
+
+:root {
+	--bg-dark: #05070c;
+	--bg-surface: #0b0e16;
+	--ink-muted: rgba(226, 232, 240, 0.55);
+
+	/* Brass & Metal Palette */
+	--brass-highlight: #fef3c7;
+	--brass-light: #f6c963;
+	--brass-mid: #c88728;
+	--brass-dark: #6b4110;
+
+	--metal-dark: #0a0d13;
+	--metal-mid: #1a202c;
+	--metal-light: #2d3748;
+
+	/* Dynamic Light Theme Variables (Default: Warm Gold) */
+	--bulb-core: #fffdf5;
+	--bulb-inner: #ffe799;
+	--bulb-outer: #f59e0b;
+	--glow-rgb: 245, 168, 45;
+	--glow-core-rgb: 255, 224, 140;
+	--light-intensity: 1;
+	--pull-offset: 0px;
+}
+
+/* Light Modes */
+body[data-mode="amber"] {
+	--bulb-core: #fff6eb;
+	--bulb-inner: #fdba74;
+	--bulb-outer: #ea580c;
+	--glow-rgb: 234, 108, 28;
+	--glow-core-rgb: 255, 180, 100;
+}
+
+body[data-mode="daylight"] {
+	--bulb-core: #ffffff;
+	--bulb-inner: #fef9c3;
+	--bulb-outer: #e2e8f0;
+	--glow-rgb: 240, 235, 210;
+	--glow-core-rgb: 255, 252, 240;
+}
+
+body[data-mode="cool"] {
+	--bulb-core: #f8fbff;
+	--bulb-inner: #bae6fd;
+	--bulb-outer: #38bdf8;
+	--glow-rgb: 72, 168, 245;
+	--glow-core-rgb: 190, 230, 255;
+}
+
+body[data-mode="rose"] {
+	--bulb-core: #fff5f8;
+	--bulb-inner: #fbcfe8;
+	--bulb-outer: #e11d48;
+	--glow-rgb: 232, 92, 138;
+	--glow-core-rgb: 255, 198, 220;
+}
+
+body:not(.lamp-on) {
+	--light-intensity: 0;
+}
+
+/* Reset */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+html,
+body {
+	height: 100%;
+	overflow: hidden;
+	background: var(--bg-dark);
+	font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	color: #f8fafc;
+	-webkit-font-smoothing: antialiased;
+	user-select: none;
+}
+
+/* ==========================================================================
+   Scene & Studio Atmosphere
+   ========================================================================== */
+
+.scene {
+	position: relative;
+	width: 100vw;
+	height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	background:
+		radial-gradient(circle at 50% 42%, #0e131e 0%, #06080d 55%, #030407 100%);
+}
+
+.ambient-backdrop {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	opacity: var(--light-intensity);
+	transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+	background:
+		radial-gradient(
+			ellipse 55% 48% at 52% 46%,
+			rgba(var(--glow-rgb), 0.14) 0%,
+			rgba(var(--glow-rgb), 0.05) 45%,
+			transparent 75%
+		);
+}
+
+/* Desk Plane */
+.desk-surface {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 40vh;
+	min-height: 220px;
+	pointer-events: none;
+	background: linear-gradient(
+		180deg,
+		rgba(5, 7, 12, 0) 0%,
+		rgba(8, 10, 16, 0.72) 32%,
+		#040509 100%
+	);
+}
+
+.desk-glow {
+	position: absolute;
+	left: 50%;
+	top: 10%;
+	width: min(860px, 115vw);
+	height: 300px;
+	transform: translateX(-48%);
+	border-radius: 50%;
+	opacity: var(--light-intensity);
+	transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.45s ease;
+	background: radial-gradient(
+		ellipse at 50% 42%,
+		rgba(var(--glow-core-rgb), 0.42) 0%,
+		rgba(var(--glow-rgb), 0.28) 24%,
+		rgba(var(--glow-rgb), 0.1) 48%,
+		transparent 72%
+	);
+	filter: blur(22px);
+}
+
+.desk-specular {
+	position: absolute;
+	left: 50%;
+	top: 22%;
+	width: min(460px, 85vw);
+	height: 120px;
+	transform: translateX(-46%);
+	border-radius: 50%;
+	opacity: calc(0.9 * var(--light-intensity));
+	transition: opacity 0.45s ease;
+	background: radial-gradient(
+		ellipse at 50% 50%,
+		rgba(var(--glow-core-rgb), 0.38) 0%,
+		rgba(var(--glow-rgb), 0.14) 44%,
+		transparent 74%
+	);
+	filter: blur(14px);
+}
+
+/* ==========================================================================
+   Lamp Stage & Scaling
+   ========================================================================== */
+
+.lamp-stage {
+	position: relative;
+	width: 360px;
+	height: 410px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transform: translateY(-10px);
+	z-index: 2;
+}
+
+.lamp {
+	position: relative;
+	width: 360px;
+	height: 410px;
+}
+
+/* ==========================================================================
+   Volumetric Light Cone & Ambient Particles
+   ========================================================================== */
+
+.light-cone {
+	position: absolute;
+	left: 44px;
+	top: 152px;
+	width: 380px;
+	height: 250px;
+	z-index: 1;
+	pointer-events: none;
+	opacity: var(--light-intensity);
+	transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+	background: radial-gradient(
+		ellipse 42% 82% at 50% 8%,
+		rgba(var(--glow-core-rgb), 0.38) 0%,
+		rgba(var(--glow-rgb), 0.18) 32%,
+		rgba(var(--glow-rgb), 0.04) 56%,
+		transparent 72%
+	);
+	filter: blur(22px);
+	transform: rotate(3deg);
+}
+
+.dust-motes {
+	position: absolute;
+	left: 130px;
+	top: 175px;
+	width: 200px;
+	height: 190px;
+	z-index: 6;
+	pointer-events: none;
+	opacity: calc(0.75 * var(--light-intensity));
+	transition: opacity 0.6s ease;
+}
+
+.dust-motes span {
+	position: absolute;
+	width: 2.5px;
+	height: 2.5px;
+	border-radius: 50%;
+	background: rgba(var(--glow-core-rgb), 0.85);
+	box-shadow: 0 0 6px rgba(var(--glow-rgb), 0.9);
+	animation: floatMote 6s ease-in-out infinite;
+}
+
+.dust-motes span:nth-child(1) { left: 26%; top: 22%; animation-delay: 0s; animation-duration: 5.5s; }
+.dust-motes span:nth-child(2) { left: 62%; top: 18%; animation-delay: -1.4s; animation-duration: 7s; width: 2px; height: 2px; }
+.dust-motes span:nth-child(3) { left: 42%; top: 48%; animation-delay: -2.8s; animation-duration: 6.2s; }
+.dust-motes span:nth-child(4) { left: 74%; top: 55%; animation-delay: -0.9s; animation-duration: 8s; width: 1.8px; height: 1.8px; }
+.dust-motes span:nth-child(5) { left: 32%; top: 74%; animation-delay: -3.5s; animation-duration: 6.8s; width: 2px; height: 2px; }
+.dust-motes span:nth-child(6) { left: 56%; top: 82%; animation-delay: -4.2s; animation-duration: 7.4s; }
+
+@keyframes floatMote {
+	0%, 100% {
+		transform: translate(0, 0) scale(0.8);
+		opacity: 0.15;
+	}
+	50% {
+		transform: translate(6px, -14px) scale(1.15);
+		opacity: 0.85;
+	}
+}
+
+/* ==========================================================================
+   Articulated Twin-Rod Arms
+   ========================================================================== */
+
+.arm {
+	position: absolute;
+	width: 14px;
+	z-index: 3;
+	display: flex;
+	justify-content: space-between;
+	pointer-events: none;
+}
+
+.arm .rod {
+	position: relative;
+	width: 4.5px;
+	height: 100%;
+	border-radius: 3px;
+	background: linear-gradient(
+		90deg,
+		#07090d 0%,
+		#2a3242 42%,
+		#131822 76%,
+		#06080b 100%
+	);
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+	overflow: hidden;
+}
+
+/* Warm specular rim catchlight on the rods when lamp is lit */
+.arm .rod::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	opacity: var(--light-intensity);
+	transition: opacity 0.45s ease;
+	background: linear-gradient(
+		90deg,
+		transparent 30%,
+		rgba(var(--glow-core-rgb), 0.55) 85%,
+		rgba(var(--glow-rgb), 0.25) 100%
+	);
+}
+
+.arm .arm-brace {
+	position: absolute;
+	left: 2px;
+	right: 2px;
+	top: 50%;
+	height: 4px;
+	transform: translateY(-50%);
+	border-radius: 2px;
+	background: linear-gradient(180deg, #273040, #0c1017);
+	opacity: 0.85;
+}
+
+/* Lower arm: connects J1 (132, 344) -> J2 (68, 226) */
+.arm-lower {
+	height: 134px;
+	left: 125px;
+	top: 210px;
+	transform-origin: 7px 134px;
+	transform: rotate(-28.5deg);
+}
+
+/* Upper arm: connects J2 (68, 226) -> J3 (176, 136) */
+.arm-upper {
+	height: 141px;
+	left: 61px;
+	top: 85px;
+	transform-origin: 7px 141px;
+	transform: rotate(50.2deg);
+}
+
+/* ==========================================================================
+   3D Brass Pivot Joints
+   ========================================================================== */
+
+.joint {
+	position: absolute;
+	border-radius: 50%;
+	z-index: 4;
+	pointer-events: none;
+	background: radial-gradient(circle at 32% 30%, #2b3344 0%, #0c0f16 70%, #05070a 100%);
+	box-shadow:
+		0 4px 12px rgba(0, 0, 0, 0.85),
+		0 0 14px rgba(var(--glow-rgb), calc(0.16 * var(--light-intensity)));
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: box-shadow 0.45s ease;
+}
+
+.joint-ring {
+	width: 78%;
+	height: 78%;
+	border-radius: 50%;
+	background: conic-gradient(
+		from 125deg,
+		var(--brass-highlight) 0deg,
+		var(--brass-light) 55deg,
+		var(--brass-dark) 145deg,
+		var(--brass-mid) 225deg,
+		var(--brass-highlight) 295deg,
+		var(--brass-dark) 345deg,
+		var(--brass-highlight) 360deg
+	);
+	box-shadow:
+		inset 0 1px 2px rgba(255, 255, 255, 0.45),
+		inset 0 -1px 2px rgba(0, 0, 0, 0.7);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.joint-cap {
+	position: absolute;
+	width: 44%;
+	height: 44%;
+	border-radius: 50%;
+	background: radial-gradient(
+		circle at 35% 30%,
+		var(--brass-highlight) 0%,
+		var(--brass-light) 35%,
+		var(--brass-mid) 70%,
+		var(--brass-dark) 100%
+	);
+	box-shadow:
+		0 0 0 2px #0f131b,
+		inset 0 1px 1px rgba(255, 255, 255, 0.65);
+}
+
+.joint-base {
+	width: 24px;
+	height: 24px;
+	left: 120px;
+	top: 332px;
+}
+
+.joint-elbow {
+	width: 28px;
+	height: 28px;
+	left: 54px;
+	top: 212px;
+}
+
+.joint-neck {
+	width: 18px;
+	height: 18px;
+	left: 158px;
+	top: 122px;
+	z-index: 6;
+}
+
+/* ==========================================================================
+   Lamp Base (Beveled Matte Charcoal Disc)
+   ========================================================================== */
+
+.lamp-base {
+	position: absolute;
+	left: 68px;
+	bottom: 24px;
+	width: 196px;
+	height: 44px;
+	z-index: 2;
+}
+
+.base-shadow {
+	position: absolute;
+	left: -18px;
+	right: -18px;
+	bottom: -10px;
+	height: 26px;
+	border-radius: 50%;
+	background: radial-gradient(
+		ellipse at 50% 50%,
+		rgba(0, 0, 0, 0.96) 42%,
+		rgba(0, 0, 0, 0.6) 66%,
+		transparent 82%
+	);
+}
+
+.base-pedestal {
+	position: absolute;
+	left: 52px;
+	top: -12px;
+	width: 24px;
+	height: 24px;
+	border-radius: 6px 6px 8px 8px;
+	background: linear-gradient(
+		90deg,
+		#090b10 0%,
+		#242b3a 42%,
+		#121721 75%,
+		#06080c 100%
+	);
+	box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.8);
+	z-index: 1;
+}
+
+.base-lip {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	height: 34px;
+	border-radius: 50%;
+	background: linear-gradient(
+		90deg,
+		#06080c 0%,
+		#171c26 24%,
+		#2a3242 50%,
+		#151a24 78%,
+		#05070a 100%
+	);
+	box-shadow:
+		inset 0 -2px 4px rgba(0, 0, 0, 0.95),
+		0 3px 10px rgba(0, 0, 0, 0.85);
+}
+
+.base-top {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 33px;
+	border-radius: 50%;
+	overflow: hidden;
+	background: radial-gradient(
+		ellipse at 54% 42%,
+		#283040 0%,
+		#161b24 55%,
+		#0b0e14 100%
+	);
+	box-shadow:
+		inset 0 1px 1px rgba(255, 255, 255, 0.16),
+		inset 0 -1px 2px rgba(0, 0, 0, 0.85);
+}
+
+.base-top-glow {
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	opacity: var(--light-intensity);
+	transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.45s ease;
+	background:
+		radial-gradient(
+			ellipse 62% 72% at 68% 48%,
+			rgba(var(--glow-core-rgb), 0.55) 0%,
+			rgba(var(--glow-rgb), 0.28) 42%,
+			transparent 76%
+		),
+		radial-gradient(
+			ellipse 35% 45% at 72% 45%,
+			rgba(255, 255, 255, 0.22) 0%,
+			transparent 70%
+		);
+}
+
+/* ==========================================================================
+   Lamp Head / Matte Black Dome Shade & Glowing Bulb
+   ========================================================================== */
+
+.lamp-head {
+	position: absolute;
+	left: 152px;
+	top: 74px;
+	width: 164px;
+	height: 126px;
+	z-index: 5;
+	transform-origin: center center;
+	transform: rotate(10deg);
+	pointer-events: none;
+}
+
+.shade-dome {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 164px;
+	height: 106px;
+	border-radius: 82px 82px 24px 24px / 92px 92px 24px 24px;
+	overflow: hidden;
+	background: radial-gradient(
+		circle at 34% 26%,
+		#2e3748 0%,
+		#191f2a 38%,
+		#0d1017 75%,
+		#06080c 100%
+	);
+	box-shadow:
+		inset 0 2px 6px rgba(255, 255, 255, 0.14),
+		0 -4px 18px rgba(0, 0, 0, 0.65);
+}
+
+.shade-specular {
+	position: absolute;
+	left: 18px;
+	top: 10px;
+	width: 82px;
+	height: 48px;
+	border-radius: 50%;
+	transform: rotate(-18deg);
+	background: radial-gradient(
+		ellipse at 45% 40%,
+		rgba(255, 255, 255, 0.24) 0%,
+		rgba(203, 213, 225, 0.08) 45%,
+		transparent 75%
+	);
+	filter: blur(2px);
+}
+
+.shade-rim-bounce {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 36px;
+	opacity: var(--light-intensity);
+	transition: opacity 0.4s ease;
+	background: radial-gradient(
+		ellipse 75% 80% at 50% 100%,
+		rgba(var(--glow-rgb), 0.32) 0%,
+		transparent 72%
+	);
+}
+
+/* Elliptical Dome Opening */
+.shade-opening {
+	position: absolute;
+	left: 1px;
+	bottom: 0;
+	width: 162px;
+	height: 46px;
+	border-radius: 50%;
+	padding: 2px;
+	background: linear-gradient(
+		180deg,
+		#1b2029 0%,
+		rgba(246, 201, 99, 0.72) 55%,
+		#ffe9a8 85%,
+		#8c5814 100%
+	);
+	box-shadow:
+		0 4px 18px rgba(0, 0, 0, 0.8),
+		0 0 22px rgba(var(--glow-rgb), calc(0.35 * var(--light-intensity)));
+	transition: box-shadow 0.4s ease;
+}
+
+.shade-interior {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	overflow: hidden;
+	background: radial-gradient(
+		ellipse 68% 85% at 50% 34%,
+		#1e232e 0%,
+		#10141c 62%,
+		#080a0e 100%
+	);
+	box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.85);
+}
+
+.shade-interior::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	opacity: var(--light-intensity);
+	transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
+	background:
+		radial-gradient(
+			ellipse 52% 68% at 50% 34%,
+			rgba(255, 250, 228, 0.96) 0%,
+			rgba(var(--glow-core-rgb), 0.9) 28%,
+			rgba(var(--glow-rgb), 0.72) 56%,
+			rgba(110, 52, 8, 0.92) 90%,
+			#1c1108 100%
+		);
+}
+
+.bulb-socket {
+	position: absolute;
+	left: 50%;
+	top: -2px;
+	width: 24px;
+	height: 12px;
+	transform: translateX(-50%);
+	border-radius: 0 0 8px 8px;
+	background: linear-gradient(90deg, #12151c, #333b4d, #12151c);
+	z-index: 2;
+}
+
+/* Glowing Frosted Bulb */
+.lamp-bulb {
+	position: absolute;
+	left: 50%;
+	top: 6px;
+	width: 34px;
+	height: 30px;
+	transform: translateX(-50%);
+	border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
+	z-index: 3;
+	background: radial-gradient(
+		circle at 38% 36%,
+		#64748b 0%,
+		#334155 48%,
+		#1e293b 85%,
+		#0f172a 100%
+	);
+	box-shadow:
+		inset 0 -3px 6px rgba(0, 0, 0, 0.65),
+		inset 0 2px 4px rgba(255, 255, 255, 0.25);
+	transition: background 0.35s ease, box-shadow 0.35s ease;
+}
+
+.lamp-bulb::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	opacity: var(--light-intensity);
+	transition: opacity 0.25s ease;
+	background: radial-gradient(
+		circle at 50% 44%,
+		#ffffff 0%,
+		var(--bulb-core) 24%,
+		var(--bulb-inner) 56%,
+		var(--bulb-outer) 96%
+	);
+	box-shadow:
+		0 0 20px 8px rgba(var(--glow-core-rgb), 0.96),
+		0 0 60px 24px rgba(var(--glow-rgb), 0.65),
+		0 0 140px 52px rgba(var(--glow-rgb), 0.3);
+}
+
+.bulb-filament {
+	position: absolute;
+	left: 50%;
+	top: 32%;
+	width: 10px;
+	height: 8px;
+	transform: translateX(-50%);
+	border-radius: 50%;
+	border: 1.5px solid rgba(255, 255, 255, 0.2);
+	opacity: calc(1 - 0.6 * var(--light-intensity));
+}
+
+/* ==========================================================================
+   Pull Cord & Sculpted Golden Teardrop Finial
+   ========================================================================== */
+
+.pull-cord-anchor {
+	position: absolute;
+	left: 226px;
+	top: 178px;
+	width: 32px;
+	height: 106px;
+	transform: translateX(-50%);
+	z-index: 6;
+	display: flex;
+	justify-content: center;
+}
+
+.pull-cord {
+	position: relative;
+	width: 32px;
+	height: 86px;
+	background: transparent;
+	border: none;
+	cursor: grab;
+	outline: none;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	transform-origin: top center;
+	transform: translateY(var(--pull-offset));
+	animation: cordSway 4.8s ease-in-out infinite;
+	transition: filter 0.25s ease;
+	touch-action: none;
+}
+
+.pull-cord.is-dragging {
+	cursor: grabbing;
+	animation: none;
+	transition: none;
+}
+
+.pull-cord.is-springing {
+	transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pull-cord:hover .cord-teardrop,
+.pull-cord:focus-visible .cord-teardrop {
+	filter: brightness(1.18) drop-shadow(0 0 10px rgba(251, 191, 36, 0.65));
+}
+
+.pull-cord:focus-visible .cord-teardrop {
+	outline: 2px solid rgba(251, 191, 36, 0.8);
+	outline-offset: 4px;
+}
+
+.cord-chain {
+	width: 2px;
+	height: 56px;
+	background: linear-gradient(
+		90deg,
+		var(--brass-dark) 0%,
+		var(--brass-highlight) 48%,
+		var(--brass-mid) 100%
+	);
+	box-shadow: 0 0 6px rgba(var(--glow-rgb), calc(0.45 * var(--light-intensity)));
+	border-radius: 1px;
+}
+
+.cord-ring {
+	width: 5px;
+	height: 4px;
+	margin-top: -1px;
+	border-radius: 50%;
+	background: linear-gradient(135deg, var(--brass-highlight), var(--brass-mid));
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.cord-teardrop {
+	position: relative;
+	width: 15px;
+	height: 24px;
+	margin-top: -1px;
+	border-radius: 50% 50% 50% 50% / 72% 72% 32% 32%;
+	background:
+		radial-gradient(
+			circle at 34% 62%,
+			var(--brass-highlight) 0%,
+			var(--brass-light) 32%,
+			var(--brass-mid) 68%,
+			var(--brass-dark) 100%
+		);
+	box-shadow:
+		inset -2px -3px 5px rgba(45, 22, 2, 0.65),
+		inset 2px 3px 4px rgba(255, 251, 230, 0.45),
+		0 4px 10px rgba(0, 0, 0, 0.75),
+		0 0 14px rgba(var(--glow-rgb), calc(0.35 * var(--light-intensity)));
+	transform: perspective(26px) rotateX(18deg);
+	transition: filter 0.25s ease, box-shadow 0.35s ease;
+}
+
+.teardrop-highlight {
+	position: absolute;
+	left: 3.5px;
+	top: 5px;
+	width: 3.5px;
+	height: 11px;
+	border-radius: 50%;
+	transform: rotate(-8deg);
+	background: linear-gradient(
+		180deg,
+		rgba(255, 255, 255, 0.88) 0%,
+		rgba(255, 243, 199, 0.2) 100%
+	);
+	filter: blur(0.4px);
+}
+
+@keyframes cordSway {
+	0%, 100% {
+		transform: translateY(var(--pull-offset)) rotate(-1.4deg);
+	}
+	50% {
+		transform: translateY(var(--pull-offset)) rotate(1.4deg);
+	}
+}
+
+/* Subtle "Pull the cord" Callout */
+.pull-hint {
+	position: absolute;
+	left: 26px;
+	top: 52px;
+	white-space: nowrap;
+	font-size: 11px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: rgba(246, 201, 99, 0.62);
+	pointer-events: none;
+	opacity: 0.9;
+	transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.pull-hint::before {
+	content: "";
+	display: inline-block;
+	width: 14px;
+	height: 1px;
+	vertical-align: middle;
+	margin-right: 7px;
+	background: linear-gradient(90deg, rgba(246, 201, 99, 0.75), transparent);
+}
+
+.pull-hint.is-hidden {
+	opacity: 0;
+	transform: translateX(6px);
+}
+
+/* ==========================================================================
+   Minimal Light Mode Bar
+   ========================================================================== */
+
+.mode-bar {
+	position: fixed;
+	bottom: 24px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 14px;
+	border-radius: 999px;
+	background: rgba(15, 20, 30, 0.65);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	backdrop-filter: blur(12px);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+	opacity: 0.82;
+	transition: opacity 0.25s ease;
+}
+
+.mode-bar:hover {
+	opacity: 1;
+}
+
+.mode-dot {
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	border: 1.5px solid rgba(255, 255, 255, 0.25);
+	cursor: pointer;
+	transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mode-dot:hover {
+	transform: scale(1.18);
+}
+
+.mode-dot.is-active {
+	transform: scale(1.22);
+	border-color: #ffffff;
+	box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+}
+
+.mode-dot[data-set-mode="warm"] { background: radial-gradient(circle at 35% 35%, #fef3c7, #f59e0b); }
+.mode-dot[data-set-mode="amber"] { background: radial-gradient(circle at 35% 35%, #fed7aa, #ea580c); }
+.mode-dot[data-set-mode="daylight"] { background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1); }
+.mode-dot[data-set-mode="cool"] { background: radial-gradient(circle at 35% 35%, #e0f2fe, #38bdf8); }
+.mode-dot[data-set-mode="rose"] { background: radial-gradient(circle at 35% 35%, #fce7f3, #e11d48); }
+
+/* ==========================================================================
+   Responsive Scaling
+   ========================================================================== */
+
+@media (max-width: 540px) {
+	.lamp-stage {
+		transform: scale(0.84) translateY(-10px);
+	}
+
+	.pull-hint {
+		display: none;
+	}
+}
+
+@media (max-height: 520px) {
+	.lamp-stage {
+		transform: scale(0.76) translateY(-12px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pull-cord,
+	.dust-motes span {
+		animation: none;
+	}
+}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Lumière — Interactive CSS Desk Lamp</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="lamp-on" data-mode="warm">
+
+	<main class="scene" aria-label="Interactive Desk Lamp">
+		<!-- Ambient background & desk surface -->
+		<div class="ambient-backdrop" aria-hidden="true"></div>
+		<div class="desk-surface" aria-hidden="true">
+			<div class="desk-glow"></div>
+			<div class="desk-specular"></div>
+		</div>
+
+		<!-- Lamp Assembly -->
+		<div class="lamp-stage">
+			<div class="lamp" id="lamp">
+
+				<!-- Volumetric Light Cone & Dust Motes -->
+				<div class="light-cone" aria-hidden="true"></div>
+				<div class="dust-motes" aria-hidden="true">
+					<span></span><span></span><span></span><span></span><span></span><span></span>
+				</div>
+
+				<!-- Lower Articulated Arm (Twin Rods) -->
+				<div class="arm arm-lower" aria-hidden="true">
+					<span class="rod rod-left"></span>
+					<span class="rod rod-right"></span>
+					<span class="arm-brace"></span>
+				</div>
+
+				<!-- Upper Articulated Arm (Twin Rods) -->
+				<div class="arm arm-upper" aria-hidden="true">
+					<span class="rod rod-left"></span>
+					<span class="rod rod-right"></span>
+					<span class="arm-brace"></span>
+				</div>
+
+				<!-- Brass Pivot Joints -->
+				<div class="joint joint-base" aria-hidden="true">
+					<span class="joint-ring"></span>
+					<span class="joint-cap"></span>
+				</div>
+
+				<div class="joint joint-elbow" aria-hidden="true">
+					<span class="joint-ring"></span>
+					<span class="joint-cap"></span>
+				</div>
+
+				<div class="joint joint-neck" aria-hidden="true">
+					<span class="joint-ring"></span>
+					<span class="joint-cap"></span>
+				</div>
+
+				<!-- Pull Cord & Golden Teardrop Finial (Vertical Gravity) -->
+				<div class="pull-cord-anchor" id="cordAnchor">
+					<button
+						type="button"
+						class="pull-cord"
+						id="pullCord"
+						role="switch"
+						aria-checked="true"
+						aria-label="Pull lamp cord to toggle light"
+						title="Pull or click the cord"
+					>
+						<span class="cord-chain"></span>
+						<span class="cord-ring"></span>
+						<span class="cord-teardrop">
+							<span class="teardrop-highlight"></span>
+						</span>
+					</button>
+					<span class="pull-hint" id="pullHint" aria-hidden="true">Pull the cord</span>
+				</div>
+
+				<!-- Lamp Head / Dome Shade -->
+				<div class="lamp-head">
+					<div class="shade-dome">
+						<div class="shade-specular"></div>
+						<div class="shade-rim-bounce"></div>
+					</div>
+					<div class="shade-opening">
+						<div class="shade-interior">
+							<div class="bulb-socket"></div>
+							<div class="lamp-bulb" id="lampBulb">
+								<span class="bulb-filament"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Lamp Base -->
+				<div class="lamp-base" aria-hidden="true">
+					<div class="base-shadow"></div>
+					<div class="base-pedestal"></div>
+					<div class="base-lip"></div>
+					<div class="base-top">
+						<div class="base-top-glow"></div>
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+		<!-- Minimal Light Mode Selector -->
+		<nav class="mode-bar" aria-label="Light temperature modes">
+			<button type="button" class="mode-dot is-active" data-set-mode="warm" aria-label="Warm Gold light" title="Warm Gold"></button>
+			<button type="button" class="mode-dot" data-set-mode="amber" aria-label="Candle Amber light" title="Candle Amber"></button>
+			<button type="button" class="mode-dot" data-set-mode="daylight" aria-label="Soft Daylight" title="Soft Daylight"></button>
+			<button type="button" class="mode-dot" data-set-mode="cool" aria-label="Cool Moonlight" title="Cool Moonlight"></button>
+			<button type="button" class="mode-dot" data-set-mode="rose" aria-label="Rose Dusk light" title="Rose Dusk"></button>
+		</nav>
+	</main>
+
+	<script src="js/script.js"></script>
+</body>
+</html>
